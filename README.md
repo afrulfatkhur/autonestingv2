@@ -8,8 +8,8 @@ A fresh Windows desktop application prototype for contour-aware raglan panel pla
 - Import custom polygon contour definitions from JSON; quantity expansion and 0°/180° rotation options.
 - Improved deterministic bottom-left contour search: area/longest-edge ordering, edge-aligned candidates, stable orientation comparison, usable-sheet bounds and buffered contour collision checks for gap control.
 - Stronger input validation for finite dimensions/coordinates, integer quantities and single valid polygon contours.
-- On-screen nesting preview, sheet/margin/gap/search-step controls, activity log.
-- SVG vector export and Windows CorelDRAW COM connection/import of generated SVG into the active document.
+- On-screen nesting preview and sheet/margin/gap/search-step controls displayed in centimetres (cm).
+- SVG vector export and Windows CorelDRAW 2024 COM connection/import of generated SVG into the active document.
 - Unit tests for no overlap, bounds, quantity expansion and too-large piece rejection.
 
 ## Important production limitation
@@ -37,9 +37,11 @@ python src\app.py
 
 5. Click **LOAD RAGLAN SAMPLE** or import JSON. Adjust sheet dimensions, margin and contour gap, then **GENERATE NESTING**. For Corel, click **CONNECT COREL** then **IMPORT INTO COREL**.
 
-## JSON format
+## Units and JSON format
 
-`sample_pieces.json` is a full example. `points` are closed polygon vertices expressed in millimeters relative to a local origin (closing vertex may be omitted). `quantity` expands identical pieces. `kind` is metadata; `allow_180` enables 180-degree rotation.
+All geometry and JSON point coordinates use centimetres (cm). SVG export writes cm page dimensions for CorelDRAW. Convert outlines to cm before importing if source data uses another unit.
+
+`sample_pieces.json` is a full example. `points` are closed polygon vertices expressed in centimetres (cm) relative to a local origin (closing vertex may be omitted). `quantity` expands identical pieces. `kind` is metadata; `allow_180` enables 180-degree rotation.
 
 ## Build executable
 
