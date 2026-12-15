@@ -22,7 +22,7 @@ class CorelBridge:
         paths=[]
         for p in placements:
             points=' '.join(f'{x:.3f},{height-y:.3f}' for x,y in p.points)
-            paths.append(f'<polygon points="{points}" fill="none" stroke="#111111" stroke-width="0.25" data-name="{escape(p.name)}"/>')
-        svg=f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}mm" height="{height}mm" viewBox="0 0 {width} {height}">'+''.join(paths)+'</svg>'
+            paths.append(f'<polygon points="{points}" fill="none" stroke="#111111" stroke-width="0.025" data-name="{escape(p.name)}"/>')
+        svg=f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}cm" height="{height}cm" viewBox="0 0 {width} {height}">'+''.join(paths)+'</svg>'
         with open(out_path,'w',encoding='utf-8') as f: f.write(svg)
         return out_path
