@@ -27,10 +27,12 @@ class CorelBridge:
         # Export is a Document.ExportEx method (not ShapeRange.Export).
         # Export range cdrSelection limits the output to selected objects.
         try:
-            import win32com.client
-            constants = win32com.client.constants
             doc = self.app.ActiveDocument
-            exp_filter = doc.ExportEx(temp, constants.cdrSVG, constants.cdrSelection)
+            # Numeric values from CorelDRAW 2024 enums:
+            # cdrSVG = 1345, cdrSelection = 2.
+            # win32com.client.constants may not expose typelib constants on
+            # installations where makepy has not generated the cache.
+            exp_filter = doc.ExportEx(temp, 1345, 2)
             exp_filter.Finish()
         except Exception as e:
             raise RuntimeError(
