@@ -1,0 +1,28 @@
+"""Windows CorelDRAW COM bridge. SVG import keeps contours as vector curves."""
+import os, tempfile
+from xml.sax.saxutils import escape
+
+class CorelBridge:
+    def __init__(self): self.app=None
+    def connect(self):
+        if os.name != 'nt': raise RuntimeError('Integrasi COM CorelDRAW hanya tersedia di Windows.')
+        try:
+            import win32com.client
+            self.app=win32com.client.Dispatch('CorelDRAW.Application')
+            self.app.Visible=True
+            return str(getattr(self.app,'Version','CorelDRAW'))
+        except Exception as e: raise RuntimeError(f'Gagal menghubungkan CorelDRAW: {e}') from e
+    def import_svg(self, svg_path):
+        if self.app is None: self.connect()
+        doc=self.app.ActiveDocument
+        if doc is None: doc=self.app.CreateDocument()
+        doc.ActiveLayer.Import(os.path.abspath(svg_path))
+        return doc
+    def generate_svg(self, placements, width, height, out_path):
+        paths=[]
+        for p in placements:
+            points=' '.join(f'{x:.3f},{height-y:.3f}' for x,y in p.points)
+            paths.append(f'<polygon points="{points}" fill="none" stroke="#111111" stroke-width="0.25" data-name="{escape(p.name)}"/>')
+        svg=f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}mm" height="{height}mm" viewBox="0 0 {width} {height}">'+''.join(paths)+'</svg>'
+        with open(out_path,'w',encoding='utf-8') as f: f.write(svg)
+        return out_path
