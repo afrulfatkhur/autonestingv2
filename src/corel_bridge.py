@@ -34,10 +34,10 @@ class CorelBridge:
             # installations where makepy has not generated the cache.
             # Document.Export is the direct export API; ExportEx returns a
             # filter COM interface and can fail marshaling under pywin32.
-            doc.Export(temp, 1345, 2)()
+            doc.Export(temp, 1345, 2)
         except Exception as e:
             raise RuntimeError(
-                'Corel gagal export selection ke SVG melalui Document.ExportEx. '
+                'Corel gagal export selection ke SVG melalui Document.Export. '
                 'Pastikan objek pola terseleksi dan dokumen aktif. Detail: '+str(e)
             ) from e
         if not os.path.exists(temp) or os.path.getsize(temp)==0:
