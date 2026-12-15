@@ -24,11 +24,21 @@ class CorelBridge:
         sel=self.app.ActiveSelectionRange
         if int(sel.Count)<1: raise RuntimeError('Selection kosong. Pilih pola di CorelDRAW terlebih dahulu.')
         temp=os.path.join(os.environ.get('TEMP','.'),'jat_selected_template.svg')
-        # Corel SelectionRange export is used so unrelated artwork is not included.
-        try: sel.Export(temp, 'SVG')
-        except Exception:
-            try: sel.Export(temp, 10)
-            except Exception as e: raise RuntimeError('Corel gagal export selection SVG. Pastikan objek pola terseleksi dan berupa kurva tertutup. '+str(e))
+        # Export is a Document.ExportEx method (not ShapeRange.Export).
+        # Export range cdrSelection limits the output to selected objects.
+        try:
+            import win32com.client
+            constants = win32com.client.constants
+            doc = self.app.ActiveDocument
+            exp_filter = doc.ExportEx(temp, constants.cdrSVG, constants.cdrSelection)
+            exp_filter.Finish()
+        except Exception as e:
+            raise RuntimeError(
+                'Corel gagal export selection ke SVG melalui Document.ExportEx. '
+                'Pastikan objek pola terseleksi dan dokumen aktif. Detail: '+str(e)
+            ) from e
+        if not os.path.exists(temp) or os.path.getsize(temp)==0:
+            raise RuntimeError('Corel export SVG tidak menghasilkan file output.')
         return self._parse_svg(temp)
     def _parse_svg(self,path):
         try: root=ET.parse(path).getroot()
