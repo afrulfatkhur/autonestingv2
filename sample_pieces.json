@@ -1,8 +1,8 @@
 {
   "pieces": [
-    {"name":"Front", "kind":"front", "quantity":1, "allow_180":true, "points":[[0,0],[260,0],[310,90],[285,470],[245,520],[15,520],[-25,470],[-50,90]]},
-    {"name":"Back", "kind":"back", "quantity":1, "allow_180":true, "points":[[0,0],[260,0],[310,90],[285,470],[245,520],[15,520],[-25,470],[-50,90]]},
-    {"name":"Sleeve Left", "kind":"sleeve", "quantity":1, "allow_180":true, "points":[[0,0],[210,35],[170,240],[35,205]]},
-    {"name":"Sleeve Right", "kind":"sleeve", "quantity":1, "allow_180":true, "points":[[0,0],[210,35],[170,240],[35,205]]}
+    {"name":"Front", "kind":"front", "quantity":1, "allow_180":true, "points":[[0,0],[26,0],[31,9],[28.5,47],[24.5,52],[1.5,52],[-2.5,47],[-5,9]]},
+    {"name":"Back", "kind":"back", "quantity":1, "allow_180":true, "points":[[0,0],[26,0],[31,9],[28.5,47],[24.5,52],[1.5,52],[-2.5,47],[-5,9]]},
+    {"name":"Sleeve Left", "kind":"sleeve", "quantity":1, "allow_180":true, "points":[[0,0],[21,3.5],[17,24],[3.5,20.5]]},
+    {"name":"Sleeve Right", "kind":"sleeve", "quantity":1, "allow_180":true, "points":[[0,0],[21,3.5],[17,24],[3.5,20.5]]}
   ]
 }
