@@ -36,8 +36,8 @@ class JerseyAutoTool(tk.Tk):
         body=tk.Frame(self,bg=BG); body.pack(fill='both',expand=True,padx=14,pady=14)
         side=tk.Frame(body,bg=PANEL,width=280); side.pack(side='left',fill='y'); side.pack_propagate(False)
         tk.Label(side,text='PRODUCTION SETUP',bg=PANEL,fg=GOLD,font=('Segoe UI',12,'bold')).pack(anchor='w',padx=14,pady=(16,10))
-        self.sheet_w=self._field(side,'Sheet width (mm)','1500'); self.sheet_h=self._field(side,'Sheet height (mm)','2500')
-        self.margin=self._field(side,'Margin (mm)','5'); self.gap=self._field(side,'Contour gap (mm)','3'); self.step=self._field(side,'Search step (mm)','10')
+        self.sheet_w=self._field(side,'Sheet width (cm)','150'); self.sheet_h=self._field(side,'Sheet height (cm)','250')
+        self.margin=self._field(side,'Margin (cm)','0.5'); self.gap=self._field(side,'Contour gap (cm)','0.3'); self.step=self._field(side,'Search step (cm)','1')
         tk.Button(side,text='LOAD RAGLAN SAMPLE',command=self.load_sample,bg=GOLD,fg='#171717',font=('Segoe UI',10,'bold'),relief='flat').pack(fill='x',padx=14,pady=(14,6))
         tk.Button(side,text='IMPORT PIECES JSON',command=self.import_json,bg='#393D44',fg=FG,relief='flat').pack(fill='x',padx=14,pady=5)
         tk.Button(side,text='GENERATE NESTING',command=self.generate,bg='#393D44',fg=FG,relief='flat').pack(fill='x',padx=14,pady=5)
@@ -60,11 +60,11 @@ class JerseyAutoTool(tk.Tk):
     def get_settings(self):
         return tuple(float(e.get()) for e in (self.sheet_w,self.sheet_h,self.margin,self.gap,self.step))
     def load_sample(self):
-        # Illustrative simplified contours (millimetres) for preview/test. Replace with actual vector outlines.
+        # Illustrative simplified contours (centimetres) for preview/test. Replace with actual vector outlines.
         self.pieces=[
-          Piece('Front','front',[(0,0),(260,0),(310,90),(285,470),(245,520),(15,520),(-25,470),(-50,90)],1,True),
+          Piece('Front','front',[(0,0),(26,0),(31,9),(28.5,47),(24.5,52),(1.5,52),(-2.5,47),(-5,9)],1,True),
           Piece('Back','back',[(0,0),(260,0),(310,90),(285,470),(245,520),(15,520),(-25,470),(-50,90)],1,True),
-          Piece('Sleeve Left','sleeve',[(0,0),(210,35),(170,240),(35,205)],1,True),
+          Piece('Sleeve Left','sleeve',[(0,0),(21,3.5),(17,24),(3.5,20.5)],1,True),
           Piece('Sleeve Right','sleeve',[(0,0),(210,35),(170,240),(35,205)],1,True)]
         self.placements=[]; self.summary.set('Pieces: 4 | Sample loaded; generate layout.'); self.draw(); self.log('Raglan sample contour dimuat (sample bukan pola produksi final).')
     def import_json(self):
@@ -90,7 +90,7 @@ class JerseyAutoTool(tk.Tk):
     def draw(self):
         self.canvas.delete('all'); cw=max(self.canvas.winfo_width(),500); ch=max(self.canvas.winfo_height(),400)
         try:w,h,_,_,_=self.get_settings()
-        except:w,h=1500,2500
+        except:w,h=150,250
         scale=min((cw-50)/w,(ch-50)/h); ox=(cw-w*scale)/2; oy=(ch-h*scale)/2
         self.canvas.create_rectangle(ox,oy,ox+w*scale,oy+h*scale,outline=GOLD,width=2)
         for i,p in enumerate(self.placements):
@@ -103,7 +103,7 @@ class JerseyAutoTool(tk.Tk):
         except Exception as e: messagebox.showerror('Corel connection',str(e)); self.log(str(e))
     def select_mode(self): messagebox.showinfo('Mode','Raglan Smart Nesting aktif. Engine menggunakan contour polygon; rotasi 0°/180°.')
     def sheet_settings(self):
-        try: vals=self.get_settings(); self.log(f'Sheet/print parameters: {vals} mm'); messagebox.showinfo('Print settings',f'Sheet: {vals[0]} × {vals[1]} mm\nMargin: {vals[2]} mm\nContour gap: {vals[3]} mm\nSearch step: {vals[4]} mm')
+        try: vals=self.get_settings(); self.log(f'Sheet/print parameters: {vals} cm'); messagebox.showinfo('Print settings',f'Sheet: {vals[0]} × {vals[1]} cm\nMargin: {vals[2]} cm\nContour gap: {vals[3]} cm\nSearch step: {vals[4]} cm')
         except Exception as e: messagebox.showerror('Invalid settings',str(e))
     def export_svg(self):
         if not self.placements: messagebox.showwarning('No layout','Generate nesting first.'); return
