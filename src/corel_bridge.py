@@ -138,7 +138,24 @@ class CorelBridge:
         if self.app is None:self.connect()
         doc=self.app.ActiveDocument
         if doc is None:doc=self.app.CreateDocument()
-        doc.ActiveLayer.Import(os.path.abspath(svg_path)); return doc
+        # Use ImportEx and explicitly finish the SVG import filter. ImportEx
+        # returns a filter interface; Finish commits the imported vector data.
+        try:
+            import_filter = doc.ActiveLayer.ImportEx(
+                os.path.abspath(svg_path), self._enum('cdrSVG', 1345)
+            )
+            import_filter.Finish()
+        except Exception as e:
+            raise RuntimeError(
+                'Gagal mengirim layout SVG ke CorelDRAW melalui ActiveLayer.ImportEx. '
+                'Pastikan dokumen aktif dan SVG valid. Detail: '+str(e)
+            ) from e
+        try:
+            if int(doc.ActiveSelectionRange.Count) < 1:
+                raise RuntimeError('Corel tidak memilih objek hasil import; import mungkin tidak selesai.')
+        except AttributeError:
+            pass
+        return doc
     def generate_svg(self,placements,width,height,out_path):
         paths=[]
         for p in placements:
