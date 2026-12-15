@@ -35,7 +35,7 @@ class NestingError(ValueError):
 class RaglanNestingEngine:
     """Bottom-left contour nesting using buffered polygon collision checks.
 
-    Coordinates are millimetres. Pieces are placed within the sheet's usable
+    Coordinates are centimetres (cm). Pieces are placed within the sheet's usable
     area, and gap is enforced between contours rather than bounding boxes.
     """
 
