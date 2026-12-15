@@ -8,41 +8,98 @@ class CorelBridge:
         if os.name!='nt': raise RuntimeError('Integrasi COM CorelDRAW hanya tersedia di Windows.')
         try:
             import win32com.client
-            self.app=win32com.client.Dispatch('CorelDRAW.Application.25'); self.app.Visible=True
+            try:
+                self.app=win32com.client.gencache.EnsureDispatch('CorelDRAW.Application.25')
+            except Exception:
+                self.app=win32com.client.Dispatch('CorelDRAW.Application.25')
+            self.app.Visible=True
             major=int(getattr(self.app,'VersionMajor',25))
             if major!=25: raise RuntimeError(f'CorelDRAW 2024 diperlukan (major version 25, terdeteksi {major}).')
             return str(getattr(self.app,'Version','CorelDRAW 2024'))
         except Exception as e: raise RuntimeError(f'Gagal menghubungkan CorelDRAW: {e}') from e
+    def _enum(self,name,fallback):
+        try:
+            from win32com.client import constants
+            value=getattr(constants,name)
+            if value is not None:return value
+        except Exception:
+            pass
+        return fallback
     def selection_count(self):
         if self.app is None:self.connect()
         sel=self.app.ActiveSelectionRange
         try:return int(sel.Count)
         except:return 0
     def read_selected_contours(self):
-        """Capture selected closed shapes via Corel's SVG export, then sample SVG path geometry."""
+        """Capture closed curve outlines, including curve children inside groups."""
         if self.app is None:self.connect()
         sel=self.app.ActiveSelectionRange
         if int(sel.Count)<1: raise RuntimeError('Selection kosong. Pilih pola di CorelDRAW terlebih dahulu.')
+        try:
+            return self._read_selected_curves(sel)
+        except Exception as curve_error:
+            direct_error=curve_error
         temp=os.path.join(os.environ.get('TEMP','.'),'jat_selected_template.svg')
-        # Export is a Document.ExportEx method (not ShapeRange.Export).
-        # Export range cdrSelection limits the output to selected objects.
         try:
             doc = self.app.ActiveDocument
-            # Numeric values from CorelDRAW 2024 enums:
-            # cdrSVG = 1345, cdrSelection = 2.
-            # win32com.client.constants may not expose typelib constants on
-            # installations where makepy has not generated the cache.
-            # Document.Export is the direct export API; ExportEx returns a
-            # filter COM interface and can fail marshaling under pywin32.
-            doc.Export(temp, 1345, 2)
+            cdr_svg=self._enum('cdrSVG',1345)
+            cdr_selection=self._enum('cdrSelection',2)
+            doc.Export(temp,cdr_svg,cdr_selection)
         except Exception as e:
             raise RuntimeError(
-                'Corel gagal export selection ke SVG melalui Document.Export. '
-                'Pastikan objek pola terseleksi dan dokumen aktif. Detail: '+str(e)
+                'Corel tidak dapat membaca kontur kurva dari selection maupun mengekspor SVG. '
+                'Pastikan outline pola berupa kurva tertutup, lalu coba pilih grupnya kembali. '
+                f'Detail kurva: {direct_error}; detail export: {e}'
             ) from e
         if not os.path.exists(temp) or os.path.getsize(temp)==0:
-            raise RuntimeError('Corel export SVG tidak menghasilkan file output.')
+            raise RuntimeError('Corel export SVG tidak menghasilkan file output. Detail kurva: '+str(direct_error))
         return self._parse_svg(temp)
+    def _read_selected_curves(self,sel):
+        """Read closed curve nodes recursively, ignoring text and other group contents."""
+        contours=[]
+        doc=self.app.ActiveDocument
+        previous_unit=None
+        try:
+            previous_unit=doc.Unit
+            doc.Unit=self._enum('cdrCentimeter',8)
+        except Exception:
+            previous_unit=None
+
+        def leaf_shapes(shapes):
+            for i in range(int(shapes.Count)):
+                shape=shapes.Item(i+1)
+                if int(shape.Type)==self._enum('cdrGroupShape',7):
+                    for child in leaf_shapes(shape.Shapes):
+                        yield child
+                else:
+                    yield shape
+
+        try:
+            for shape in leaf_shapes(sel):
+                if int(shape.Type)!=self._enum('cdrCurveShape',3):
+                    continue
+                curve=shape.Curve
+                if not bool(curve.Closed):
+                    continue
+                nodes=curve.Nodes
+                pts=[]
+                for n in range(int(nodes.Count)):
+                    node=nodes.Item(n+1)
+                    pts.append((float(node.PositionX),float(node.PositionY)))
+                if len(pts)<3:
+                    continue
+                minx=min(x for x,y in pts); miny=min(y for x,y in pts)
+                pts=[(x-minx,y-miny) for x,y in pts]
+                contours.append({'name':f'Pattern {len(contours)+1}','kind':'panel','points':pts,'allow_180':True})
+        finally:
+            try:
+                if previous_unit is not None:
+                    doc.Unit=previous_unit
+            except Exception:
+                pass
+        if not contours:
+            raise RuntimeError('Tidak ada kurva tertutup yang terbaca. Teks ukuran dan objek non-kurva dilewati; ubah outline pola menjadi kurva.')
+        return contours
     def _parse_svg(self,path):
         try: root=ET.parse(path).getroot()
         except Exception as e: raise RuntimeError('SVG selection tidak dapat dibaca: '+str(e))

@@ -20,7 +20,7 @@ At minimum use headers **Size** and **Qty** (or **Jumlah**). Optional headers Na
 | L | 15 |
 
 ## Important prototype limitations
-Template capture currently relies on Corel selection SVG export. SVG path curves are sampled for nesting. The prototype presently treats every captured contour as the same template set repeated for each size quantity; it does not yet apply size-specific graded templates, distinguish front/back/sleeves automatically, or incorporate name/number artwork per individual order. SVG coordinate transforms and complicated compound paths may require validation. Inspect resulting layout and scale in CorelDRAW before production. Corel COM workflow can only be fully verified on a Windows machine with CorelDRAW 2024 installed.
+Template capture reads closed curve outlines from selected objects, including curves nested inside groups; text objects such as size labels are ignored. If direct curve reading is unavailable, the app falls back to Corel selection SVG export. The prototype presently treats every captured contour as the same template set repeated for each size quantity; it does not yet apply size-specific graded templates, distinguish front/back/sleeves automatically, or incorporate name/number artwork per individual order. SVG coordinate transforms and complicated compound paths may require validation. Inspect resulting layout and scale in CorelDRAW before production. Corel COM workflow can only be fully verified on a Windows machine with CorelDRAW 2024 installed.
 
 ## Setup / run
 Install Python 3.11+ (64-bit), then in PowerShell:

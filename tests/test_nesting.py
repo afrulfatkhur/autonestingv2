@@ -1,6 +1,7 @@
 import sys, os, unittest
 sys.path.insert(0,os.path.join(os.path.dirname(__file__),'..','src'))
 from nesting import Piece,RaglanNestingEngine,NestingError
+from corel_bridge import CorelBridge
 from shapely.geometry import Polygon
 
 class NestingTests(unittest.TestCase):
