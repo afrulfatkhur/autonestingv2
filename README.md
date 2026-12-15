@@ -6,14 +6,15 @@ A fresh Windows desktop application prototype for contour-aware raglan panel pla
 
 - Dark charcoal / gold Tkinter desktop interface with eight workflow navigation actions.
 - Import custom polygon contour definitions from JSON; quantity expansion and 0°/180° rotation options.
-- Bottom-left heuristic nesting using Shapely polygon contours, sheet bounds and buffered contour collision checks for gap control.
+- Improved deterministic bottom-left contour search: area/longest-edge ordering, edge-aligned candidates, stable orientation comparison, usable-sheet bounds and buffered contour collision checks for gap control.
+- Stronger input validation for finite dimensions/coordinates, integer quantities and single valid polygon contours.
 - On-screen nesting preview, sheet/margin/gap/search-step controls, activity log.
 - SVG vector export and Windows CorelDRAW COM connection/import of generated SVG into the active document.
 - Unit tests for no overlap, bounds, quantity expansion and too-large piece rejection.
 
 ## Important production limitation
 
-The supplied `sample_pieces.json` and in-app sample are simplified demonstration contours, **not garment-grade pattern files**. The nesting method is a deterministic grid-search bottom-left heuristic; it is not a globally optimal industrial nesting solver. Contour support currently accepts polygon outlines (not curves, holes, or multi-contour DXF parsing). Validate imported output with the actual jersey pattern outlines, printer width, fabric grain/rotation constraints, and CorelDRAW version before production. CorelDRAW COM import can only be verified on a Windows machine with CorelDRAW installed; this build environment is Linux.
+The supplied `sample_pieces.json` and in-app sample are simplified demonstration contours, **not garment-grade pattern files**. The nesting method remains a deterministic grid-search bottom-left heuristic (with added edge-aligned candidates and stricter validation); it is not a globally optimal industrial nesting solver. Contour support currently accepts polygon outlines (not curves, holes, or multi-contour DXF parsing). Validate imported output with the actual jersey pattern outlines, printer width, fabric grain/rotation constraints, and CorelDRAW version before production. CorelDRAW COM import can only be verified on a Windows machine with CorelDRAW installed; this build environment is Linux.
 
 ## Run on Windows
 
