@@ -32,8 +32,9 @@ class CorelBridge:
             # cdrSVG = 1345, cdrSelection = 2.
             # win32com.client.constants may not expose typelib constants on
             # installations where makepy has not generated the cache.
-            exp_filter = doc.ExportEx(temp, 1345, 2)
-            exp_filter.Finish()
+            # Document.Export is the direct export API; ExportEx returns a
+            # filter COM interface and can fail marshaling under pywin32.
+            doc.Export(temp, 1345, 2)()
         except Exception as e:
             raise RuntimeError(
                 'Corel gagal export selection ke SVG melalui Document.ExportEx. '
