@@ -8,9 +8,12 @@ class CorelBridge:
         if os.name != 'nt': raise RuntimeError('Integrasi COM CorelDRAW hanya tersedia di Windows.')
         try:
             import win32com.client
-            self.app=win32com.client.Dispatch('CorelDRAW.Application')
+            self.app=win32com.client.Dispatch('CorelDRAW.Application.25')
             self.app.Visible=True
-            return str(getattr(self.app,'Version','CorelDRAW'))
+            major=int(getattr(self.app,'VersionMajor',25))
+            if major != 25:
+                raise RuntimeError(f'Version Corel tidak sesuai target 2024 (major {major}).')
+            return str(getattr(self.app,'Version','CorelDRAW 2024'))
         except Exception as e: raise RuntimeError(f'Gagal menghubungkan CorelDRAW: {e}') from e
     def import_svg(self, svg_path):
         if self.app is None: self.connect()
