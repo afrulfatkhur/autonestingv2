@@ -63,9 +63,9 @@ class JerseyAutoTool(tk.Tk):
         # Illustrative simplified contours (centimetres) for preview/test. Replace with actual vector outlines.
         self.pieces=[
           Piece('Front','front',[(0,0),(26,0),(31,9),(28.5,47),(24.5,52),(1.5,52),(-2.5,47),(-5,9)],1,True),
-          Piece('Back','back',[(0,0),(260,0),(310,90),(285,470),(245,520),(15,520),(-25,470),(-50,90)],1,True),
+          Piece('Back','back',[(0,0),(26,0),(31,9),(28.5,47),(24.5,52),(1.5,52),(-2.5,47),(-5,9)],1,True),
           Piece('Sleeve Left','sleeve',[(0,0),(21,3.5),(17,24),(3.5,20.5)],1,True),
-          Piece('Sleeve Right','sleeve',[(0,0),(210,35),(170,240),(35,205)],1,True)]
+          Piece('Sleeve Right','sleeve',[(0,0),(21,3.5),(17,24),(3.5,20.5)],1,True)]
         self.placements=[]; self.summary.set('Pieces: 4 | Sample loaded; generate layout.'); self.draw(); self.log('Raglan sample contour dimuat (sample bukan pola produksi final).')
     def import_json(self):
         path=filedialog.askopenfilename(filetypes=[('Jersey pieces JSON','*.json'),('All files','*.*')])
