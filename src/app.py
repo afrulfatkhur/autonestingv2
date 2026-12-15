@@ -83,7 +83,8 @@ class JerseyAutoTool(tk.Tk):
                 wb=load_workbook(path,data_only=True,read_only=True); ws=wb.active
                 headers=[str(c).strip().lower() if c is not None else '' for c in next(ws.iter_rows(values_only=True))]
                 for values in ws.iter_rows(min_row=2,values_only=True):
-                    rows.append({headers[i]:values[i] for i in range(min(len(headers),len(values)))}); wb.close()
+                    rows.append({headers[i]:values[i] for i in range(min(len(headers),len(values)))})
+                wb.close()
             parsed=[]
             for r in rows:
                 size=str(r.get('size') or r.get('ukuran') or '').strip()
