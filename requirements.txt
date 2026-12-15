@@ -1,3 +1,5 @@
 Shapely>=2.0,<3.0
 pywin32>=306; platform_system == "Windows"
 pyinstaller>=6.0
+openpyxl>=3.1,<4.0
+svgpathtools>=1.6,<2.0
