@@ -4,6 +4,7 @@ from nesting import Piece,RaglanNestingEngine,NestingError
 from shapely.geometry import Polygon
 
 class NestingTests(unittest.TestCase):
+    # Coordinates are expressed in centimetres (cm), matching app input.
     def setUp(self):
         self.pieces=[Piece('front','front',[(0,0),(100,0),(100,150),(0,150)]),
                      Piece('back','back',[(0,0),(100,0),(100,150),(0,150)]),
